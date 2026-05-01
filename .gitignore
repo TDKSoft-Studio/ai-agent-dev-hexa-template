@@ -1,0 +1,53 @@
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# IDE files (VSCode, PyCharm, etc.)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables (CRITICAL - ne jamais le committer)
+.env
+.env.local
+.env.*.local
+
+# Logs and databases
+*.log
+*.sqlite
+*.db
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# Ollama data (si vous utilisez Ollama)
+ollama_models/
+
+# Others
+decision_graph.py
+discover_models.py
+test_groq_models.py
+
+
+#
