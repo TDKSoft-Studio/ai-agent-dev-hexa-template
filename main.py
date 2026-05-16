@@ -1,87 +1,51 @@
 #!/usr/bin/env python3
-"""Test rapide pour valider l'architecture"""
+"""
+Point d'entrée de l'application.
+Responsabilité : Initialisation et câblage de l'architecture hexagonale.
+"""
 
 import asyncio
-import os
-import sys
-
-# Ajout du chemin pour les imports
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-# Chargement des variables d'environnement
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    print("Installation de python-dotenv...")
-    os.system("pip install python-dotenv")
-    from dotenv import load_dotenv
-    load_dotenv()
-
-
-from src.application.simple_agent import SimpleAgent
-
+from src.config.environment import EnvironmentConfig
+from src.application.inspector_service import InspectorService
+from src.adapters.inbound.cli_adapter import CliAdapter
+# On suppose que SimpleAgent implémente l'interface/port de sortie LLM
+from src.application.simple_agent import SimpleAgent 
 
 async def main():
     print("\n" + "="*60)
-    print("🚀 TEST DE L'ARCHITECTURE HEXAGONALE")
+    print("🚀 INITIALISATION DU SYSTÈME HEXAGONAL (SOLID)")
     print("="*60)
-    
-    # Vérification de la clé API
-    api_key = os.getenv("GROQ_API_KEY")
-    if not api_key:
-        print("\n❌ GROQ_API_KEY non trouvée!")
-        print("\nCréez un fichier .env avec:")
-        print("  GROQ_API_KEY=votre_clé_groq")
-        print("\nObtenez votre clé: https://console.groq.com")
-        return
-    
-    print(f"✅ Clé API trouvée: {api_key[:15]}...")
-    
+
     try:
-        # Création de l'agent
-        print("\n📝 Initialisation de l'agent...")
-        agent = SimpleAgent()
-        
-        # Test 1: Question simple
-        print("\n📝 Test 1: Question simple")
-        print("-" * 40)
-        response = await agent.chat("Qu'est-ce que l'architecture hexagonale en une phrase ?")
-        print(f"🤖 Réponse: {response}")
-        
-        # Test 2: Question avec contexte
-        print("\n📝 Test 2: Mémoire de conversation")
-        print("-" * 40)
-        response = await agent.chat("Quel langage de programmation est le plus adapté pour cette architecture ?")
-        print(f"🤖 Réponse: {response}")
-        
-        print("\n" + "="*60)
-        print("✅ TESTS RÉUSSIS ! L'architecture fonctionne.")
-        print("="*60)
-        
-        # Option interactive
-        print("\n💬 Voulez-vous discuter avec l'agent? (o/n)")
-        choix = input("👉 Votre choix: ").strip().lower()
-        
-        if choix in ['o', 'oui', 'y', 'yes']:
-            print("\n" + "="*60)
-            print("🤖 MODE INTERACTIF - Tapez 'quit' pour quitter")
-            print("="*60)
-            
-            while True:
-                user_input = input("\n🧑 Vous: ").strip()
-                if user_input.lower() in ['quit', 'exit', 'q']:
-                    print("👋 Au revoir!")
-                    break
-                if user_input:
-                    response = await agent.chat(user_input)
-                    print(f"🤖 Agent: {response}")
-        
+        # 1. Chargement de la configuration
+        EnvironmentConfig.init()
+        api_key = EnvironmentConfig.get_required("GROQ_API_KEY")
+        print(f"✅ Configuration chargée (Clé API: {api_key[:15]}...)")
+
+        # 2. Initialisation des Adaptateurs de Sortie (Driven Adapters)
+        llm_adapter = SimpleAgent()  # Idéalement implémentant un Outbound Port
+
+        # 3. Initialisation du Cœur Applicatif avec Injection de Dépendance
+        # (L'application ne dépend que des abstractions)
+        inspector_service = InspectorService(llm_port=llm_adapter)
+
+        # 4. Initialisation de l'Adaptateur d'Entrée (Driver Adapter)
+        cli = CliAdapter(agent_service=inspector_service)
+
+        # 5. Exécution des tests de non-régression (Optionnel / découplé)
+        print("\n📝 Exécution des tests de base...")
+        test_response = await inspector_service.execute_query("Qu'est-ce que SOLID ?")
+        print(f"🤖 Validation test: {test_response[:50]}...")
+
+        # 6. Lancement du mode interactif
+        await cli.run_interactive_mode()
+
+    except ValueError as config_error:
+        print(config_error)
     except Exception as e:
-        print(f"\n❌ Erreur: {e}")
+        print(f"\n❌ Erreur fatale lors de l'exécution: {e}")
         import traceback
         traceback.print_exc()
-
 
 if __name__ == "__main__":
     asyncio.run(main())

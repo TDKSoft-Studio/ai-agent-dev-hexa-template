@@ -4,7 +4,7 @@ from enum import Enum
 
 from src.domain.interfaces.llm_port import ILLMPort
 # from src.infrastructure.adapters.langchain_groq_adapter import LangChainGroqAdapter
-from src.infrastructure.adapters.groq_adapter_simple import GroqAdapterSimple
+from src.adapters.inbound.groq_adapter_simple import GroqAdapterSimple
 
 
 class LLMProvider(Enum):

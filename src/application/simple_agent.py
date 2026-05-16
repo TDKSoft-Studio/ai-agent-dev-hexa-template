@@ -3,7 +3,7 @@
 import os
 from typing import List, Dict, AsyncIterator, Optional
 from dotenv import load_dotenv
-from src.infrastructure.adapters.groq_adapter_simple import GroqAdapterSimple
+from src.adapters.inbound.groq_adapter_simple import GroqAdapterSimple
 
 # Charge .env
 load_dotenv()
